@@ -1,0 +1,29 @@
+---
+- name: Deploy Nginx di Amazon Linux 2023 # Nama playbook
+  hosts: webservers # Nama host yang akan ditargetkan, diatur pada inventory file
+  become: yes # Hak Sudo
+
+  tasks:
+    - name: Instal Nginx
+      ansible.builtin.dnf: # Command install package manager untuk Amazon Linux 2023
+        name: nginx # package yang akan diinstall
+        state: present # Memastkan package terinstall sebelum lanjut
+
+    - name: Render template halaman index
+      ansible.builtin.template:
+        src: ../templates/index.html.j2
+        dest: /usr/share/nginx/html/index.html
+        mode: '0644'
+      notify: Reload Nginx
+
+    - name: Pastikan Nginx aktif dan berjalan
+      ansible.builtin.service: # Command pengganti systemctl untuk mengatur service
+        name: nginx # Target service yang akan diatur
+        state: started # Memastikan service berjalan
+        enabled: yes # Memastikan service aktif saat booting
+ 
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service: # Command pengganti systemctl untuk mengatur service 
+        name: nginx # Target service yang akan diatur
+        state: reloaded # Memastikan service di-reload setelah konfigurasi berubah

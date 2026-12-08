@@ -1,0 +1,72 @@
+---
+- name: Setup Debian Server
+  hosts: virtualhost
+  become: yes
+
+    tasks: 
+      - name: Update Debian packages
+        ansible.builtin.apt
+          update_cache: yes
+          cache_valid_time: 3600
+
+      - name: Install Required Packages
+        ansible.builtin.apt
+          name: 
+            - php-fpm
+            - nginx
+            - git
+            - nodejs
+            - mariadb-server
+            - php-mysql
+            - docker
+            - dnsutils
+          state: present
+          update_cache: yes
+
+      - name: Ensure Docker & Nginx are Running
+        ansible.builtin.service
+          name: "{{ item }}"
+          state: started
+          enabled: yes
+          loop:
+            - docker
+            - nginx
+
+      - name: Create index.html from template
+        ansible.builtin.template:
+          src: ../templates/index.html.j2
+          dest: /var/www/html/index.html
+          mode: '0644'
+        notify: Reload Nginx
+
+
+
+---
+- name: Deployment Using Nginx
+  hosts: virtualhost
+  become: yes
+  
+
+          
+
+      
+      # - name: Install PHP
+      #   ansible.builtin.apt
+      #     name: php-fpm
+      #     state: present
+
+      # - name: Install MariaDB
+      #   ansible.builtin.apt
+      #     name: mariadb-server
+      #     state: present
+
+      # - name: Install Git.
+      #   ansible.builtin.apt
+      #     name: git
+      #     state: present
+
+      # - name: Install NodeJs
+      #   ansible.builtin.apt
+      #     name: nodejs
+      #     state: present
+      
