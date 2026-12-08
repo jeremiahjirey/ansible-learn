@@ -45,6 +45,9 @@
 - name: Deployment Using Nginx
   hosts: virtualhost
   become: yes
+
+  task:
+    - name: Deployment 
   
 
           
